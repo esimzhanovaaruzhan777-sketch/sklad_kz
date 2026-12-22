@@ -1,0 +1,585 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAREHOUSE — Склад</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+:root{--navy:#10243e;--blue:#1d385a;--gray:#f1f3f6;--white:#fff;--text:#263548}
+body{background:var(--gray);color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;transition:.2s}
+button:hover{filter:brightness(1.12)}
+header{background:var(--navy);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:bold;letter-spacing:2px}
+.logo-icon{background:white;color:var(--navy);width:42px;height:42px;border-radius:9px;display:grid;place-items:center;font-size:25px}
+header select{padding:10px;border-radius:7px;border:0}
+.header-actions{display:flex;gap:10px;align-items:center}
+.btn{padding:12px 18px;border-radius:7px;font-weight:bold}
+.btn-primary{background:var(--navy);color:white}
+.btn-light{background:white;color:var(--navy)}
+.btn-danger{background:#ffe5e5;color:#b42323}
+.btn-outline{border:1px solid #d5dce5;background:white;color:var(--navy)}
+.hero{background:linear-gradient(120deg,#10243e,#31577e);color:white;padding:65px 7%;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.hero h1{font-size:clamp(30px,5vw,48px);margin-bottom:16px}
+.hero p{max-width:600px;line-height:1.7;color:#dce6f1;margin-bottom:22px}
+.hero-icon{font-size:110px}
+.container{max-width:1300px;width:92%;margin:35px auto}
+.section-title{color:var(--navy);font-size:25px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:35px}
+.stat{background:white;border-radius:12px;padding:23px;border-left:5px solid var(--navy);box-shadow:0 3px 12px #00000008}
+.stat p{color:#7b8795;margin-bottom:12px}
+.stat strong{font-size:27px;color:var(--navy)}
+.toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+input,select{border:1px solid #d8dee7;border-radius:7px;padding:12px;background:white;outline:none}
+input:focus,select:focus{border-color:#31577e}
+.search{width:280px;max-width:100%}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter{background:white;color:var(--navy);padding:10px 14px;border-radius:7px}
+.filter.active{background:var(--navy);color:white}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.product{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #0000000b}
+.product-img{height:155px;background:#e6ebf1;display:grid;place-items:center;font-size:65px}
+.product-info{padding:16px}
+.product-info h3{color:var(--navy);margin-bottom:7px}
+.muted{color:#7b8795;font-size:13px}
+.price{font-size:21px;font-weight:bold;color:var(--navy);margin:12px 0}
+.stock{font-size:13px;margin-bottom:13px}
+.product-info button{width:100%}
+.panel{background:white;border-radius:12px;padding:24px;margin-bottom:25px}
+.panel h2{color:var(--navy);margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.form-grid input,.form-grid select{width:100%}
+.cart-row,.order-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #edf0f4;flex-wrap:wrap}
+.total{text-align:right;color:var(--navy);font-size:22px;font-weight:bold;margin-top:18px}
+.auth-wrap{min-height:75vh;display:grid;place-items:center;padding:30px 15px}
+.auth-card{width:100%;max-width:440px;background:white;padding:30px;border-radius:16px;box-shadow:0 10px 40px #10243e16}
+.auth-card .logo{justify-content:center;color:var(--navy);margin-bottom:24px}
+.auth-card h2{text-align:center;color:var(--navy);margin-bottom:8px}
+.auth-card .muted{text-align:center;margin-bottom:22px}
+.auth-card input{width:100%;margin-bottom:12px}
+.auth-card button{width:100%;margin-bottom:10px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:18px}
+.auth-tabs button{flex:1}
+.hidden{display:none!important}
+.badge{display:inline-block;background:#e9eef5;color:var(--navy);padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.notice{padding:12px;border-radius:8px;background:#eef4fa;color:var(--navy);font-size:13px;margin:12px 0;line-height:1.5}
+.error{background:#fff0f0;color:#a32121}
+.profile-line{padding:12px 0;border-bottom:1px solid #edf0f4}
+footer{background:var(--navy);color:white;text-align:center;padding:30px;margin-top:45px}
+footer p{color:#c4d0dd;margin-top:9px;font-size:13px}
+@media(max-width:950px){.products{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.products,.stats,.grid2,.form-grid{grid-template-columns:1fr}.hero{padding:40px 6%;text-align:center}.hero-icon{display:none}.toolbar{display:block}.search{width:100%;margin-bottom:10px}.filters{justify-content:center}.container{width:94%}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-icon">▦</div>WAREHOUSE</div>
+  <div class="header-actions">
+    <select id="language" onchange="setLanguage(this.value)">
+      <option value="ru">🇷🇺 Русский</option>
+      <option value="kk">🇰🇿 Қазақша</option>
+      <option value="en">🇬🇧 English</option>
+    </select>
+    <button class="btn btn-light" id="headerLogin" onclick="showLogin()" data-i18n="login">Войти</button>
+    <button class="btn btn-light hidden" id="headerLogout" onclick="logout()" data-i18n="logout">Выйти</button>
+  </div>
+</header>
+
+<!-- AUTHENTICATION -->
+<section id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="logo"><div class="logo-icon">▦</div>WAREHOUSE</div>
+    <h2 data-i18n="welcome">Добро пожаловать!</h2>
+    <p class="muted" data-i18n="loginDescription">Войдите или создайте аккаунт</p>
+    <div class="auth-tabs">
+      <button class="btn btn-primary" id="phoneTab" onclick="authMode('phone')" data-i18n="phone">Телефон</button>
+      <button class="btn btn-outline" id="googleTab" onclick="authMode('google')" data-i18n="google">Google</button>
+    </div>
+    <div id="phoneForm">
+      <input id="phoneNumber" type="tel" placeholder="+7 777 123 45 67">
+      <div id="recaptcha-container"></div>
+      <button class="btn btn-primary" onclick="sendSMS()" data-i18n="sendCode">Получить SMS-код</button>
+      <div id="codeArea" class="hidden">
+        <input id="smsCode" inputmode="numeric" placeholder="Введите SMS-код">
+        <button class="btn btn-primary" onclick="verifySMS()" data-i18n="verify">Подтвердить</button>
+      </div>
+    </div>
+    <div id="googleForm" class="hidden">
+      <button class="btn btn-outline" onclick="googleLogin()">🌐 <span data-i18n="googleLogin">Продолжить через Google</span></button>
+    </div>
+    <div id="authMessage" class="notice hidden"></div>
+    <p class="muted" style="margin-top:12px" data-i18n="authNote">Для настоящего входа подключите Firebase.</p>
+  </div>
+</section>
+
+<!-- PUBLIC SITE -->
+<section id="mainSite" class="hidden">
+  <div class="hero">
+    <div>
+      <h1 data-i18n="heroTitle">Умное управление складом</h1>
+      <p data-i18n="heroText">Каталог вещей, удобные покупки и контроль складских запасов в одной системе.</p>
+      <button class="btn btn-light" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" data-i18n="goCatalog">Перейти в каталог</button>
+    </div>
+    <div class="hero-icon">📦</div>
+  </div>
+
+  <main class="container">
+    <div id="userWelcome" class="panel">
+      <h2 data-i18n="account">Личный кабинет</h2>
+      <p id="userInfo"></p>
+      <p style="margin-top:10px"><span class="badge" id="userRole"></span></p>
+    </div>
+
+    <!-- ADMIN -->
+    <section id="adminPanel" class="hidden">
+      <h2 class="section-title" data-i18n="adminDashboard">Панель администратора</h2>
+      <div class="stats">
+        <div class="stat"><p data-i18n="productsCount">Количество товаров</p><strong id="statProducts">0</strong></div>
+        <div class="stat"><p data-i18n="stockValue">Стоимость остатков</p><strong id="statValue">0 ₸</strong></div>
+        <div class="stat"><p data-i18n="ordersCount">Всего заказов</p><strong id="statOrders">0</strong></div>
+      </div>
+
+      <div class="panel">
+        <h2 data-i18n="addNewProduct">Добавить новый товар</h2>
+        <div class="form-grid">
+          <input id="productName" placeholder="Название товара">
+          <input id="productPrice" type="number" min="0" placeholder="Цена (₸)">
+          <input id="productStock" type="number" min="0" placeholder="Количество">
+          <select id="productCategory">
+            <option value="electronics">Техника</option>
+            <option value="clothes">Одежда</option>
+            <option value="furniture">Мебель</option>
+            <option value="other">Другое</option>
+          </select>
+          <input id="productEmoji" placeholder="Иконка, например 📦">
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="addProduct()" data-i18n="saveProduct">Сохранить товар</button>
+      </div>
+
+      <div class="panel">
+        <h2 data-i18n="allOrders">Заказы клиентов</h2>
+        <div id="adminOrders"></div>
+      </div>
+    </section>
+
+    <!-- CLIENT -->
+    <section id="clientPanel" class="hidden">
+      <h2 class="section-title" data-i18n="clientDashboard">Кабинет клиента</h2>
+      <div class="grid2">
+        <div class="panel">
+          <h2 data-i18n="profile">Мой профиль</h2>
+          <div class="profile-line" id="profileName"></div>
+          <div class="profile-line" id="profileEmail"></div>
+          <div class="profile-line" id="profilePhone"></div>
+        </div>
+        <div class="panel">
+          <h2 data-i18n="myOrders">Мои заказы</h2>
+          <div id="clientOrders"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOG -->
+    <section id="catalog">
+      <h2 class="section-title" data-i18n="catalog">Каталог товаров</h2>
+      <div class="toolbar">
+        <input class="search" id="search" oninput="renderProducts()" placeholder="Поиск товаров...">
+        <div class="filters">
+          <button class="filter active" onclick="filterCategory('all',this)" data-i18n="all">Все</button>
+          <button class="filter" onclick="filterCategory('electronics',this)" data-i18n="electronics">Техника</button>
+          <button class="filter" onclick="filterCategory('clothes',this)" data-i18n="clothes">Одежда</button>
+          <button class="filter" onclick="filterCategory('furniture',this)" data-i18n="furniture">Мебель</button>
+          <button class="filter" onclick="filterCategory('other',this)" data-i18n="other">Другое</button>
+        </div>
+      </div>
+      <div class="products" id="products"></div>
+    </section>
+
+    <!-- CART -->
+    <section id="cartPanel" class="panel" style="margin-top:30px">
+      <h2 data-i18n="cart">Корзина</h2>
+      <div id="cartItems"></div>
+      <div class="total"><span data-i18n="total">Итого:</span> <span id="cartTotal">0 ₸</span></div>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="checkout()" data-i18n="checkout">Оформить заказ</button>
+    </section>
+  </main>
+</section>
+
+<footer>
+  <div class="logo" style="justify-content:center"><div class="logo-icon">▦</div>WAREHOUSE</div>
+  <p>Warehouse Management System © 2026</p>
+  <p data-i18n="footer">Система управления складом</p>
+</footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {
+ getAuth,GoogleAuthProvider,signInWithPopup,signInWithPhoneNumber,
+ RecaptchaVerifier,onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+ getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,
+ deleteDoc,query,where,orderBy
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+/* 1. ВСТАВЬ СВОИ ДАННЫЕ FIREBASE */
+const firebaseConfig = {
+ apiKey:"YOUR_API_KEY",
+ authDomain:"YOUR_PROJECT.firebaseapp.com",
+ projectId:"YOUR_PROJECT_ID",
+ storageBucket:"YOUR_PROJECT.firebasestorage.app",
+ messagingSenderId:"YOUR_SENDER_ID",
+ appId:"YOUR_APP_ID"
+};
+
+const configured = !firebaseConfig.apiKey.startsWith("YOUR_");
+let app,auth,db;
+if(configured){
+ app=initializeApp(firebaseConfig);
+ auth=getAuth(app);
+ db=getFirestore(app);
+}
+
+/* 2. ЯЗЫКИ */
+const words={
+ ru:{
+ login:"Войти",logout:"Выйти",welcome:"Добро пожаловать!",
+ loginDescription:"Войдите или создайте аккаунт",phone:"Телефон",
+ google:"Google",sendCode:"Получить SMS-код",verify:"Подтвердить",
+ googleLogin:"Продолжить через Google",authNote:"Для настоящего входа подключите Firebase.",
+ heroTitle:"Умное управление складом",heroText:"Каталог вещей, удобные покупки и контроль складских запасов в одной системе.",
+ goCatalog:"Перейти в каталог",account:"Личный кабинет",
+ adminDashboard:"Панель администратора",clientDashboard:"Кабинет клиента",
+ productsCount:"Количество товаров",stockValue:"Стоимость остатков",
+ ordersCount:"Всего заказов",addNewProduct:"Добавить новый товар",
+ saveProduct:"Сохранить товар",allOrders:"Заказы клиентов",
+ profile:"Мой профиль",myOrders:"Мои заказы",catalog:"Каталог товаров",
+ all:"Все",electronics:"Техника",clothes:"Одежда",furniture:"Мебель",
+ other:"Другое",cart:"Корзина",total:"Итого:",checkout:"Оформить заказ",
+ footer:"Система управления складом",add:"В корзину",stock:"Остаток",
+ empty:"Товаров не найдено",emptyCart:"Корзина пуста",
+ orderSuccess:"Заказ успешно оформлен!",noOrders:"Заказов пока нет",
+ new:"Новый",processing:"Обрабатывается",shipped:"Отправлен",
+ completed:"Завершён",remove:"Удалить",admin:"Администратор",
+ client:"Клиент",name:"Имя",email:"Email",phoneLabel:"Телефон",
+ noPermission:"Недостаточно прав",loginRequired:"Сначала войдите в аккаунт",
+ namePlaceholder:"Название товара",pricePlaceholder:"Цена (₸)",
+ quantityPlaceholder:"Количество",search:"Поиск товаров...",
+ role:"Роль",delete:"Удалить",status:"Статус"
+ },
+ kk:{
+ login:"Кіру",logout:"Шығу",welcome:"Қош келдіңіз!",
+ loginDescription:"Кіріңіз немесе тіркеліңіз",phone:"Телефон",
+ google:"Google",sendCode:"SMS кодын алу",verify:"Растау",
+ googleLogin:"Google арқылы жалғастыру",authNote:"Нақты кіру үшін Firebase қосыңыз.",
+ heroTitle:"Қойманы ақылды басқару",heroText:"Тауарлар каталогы, сатып алу және қойма қорларын бір жүйеде басқару.",
+ goCatalog:"Каталогқа өту",account:"Жеке кабинет",
+ adminDashboard:"Әкімші панелі",clientDashboard:"Клиент кабинеті",
+ productsCount:"Тауар саны",stockValue:"Қорлардың құны",
+ ordersCount:"Барлық тапсырыстар",addNewProduct:"Жаңа тауар қосу",
+ saveProduct:"Тауарды сақтау",allOrders:"Клиент тапсырыстары",
+ profile:"Менің профилім",myOrders:"Менің тапсырыстарым",
+ catalog:"Тауарлар каталогы",all:"Барлығы",electronics:"Техника",
+ clothes:"Киім",furniture:"Жиһаз",other:"Басқа",cart:"Себет",
+ total:"Барлығы:",checkout:"Тапсырыс беру",
+ footer:"Қойманы басқару жүйесі",add:"Себетке қосу",stock:"Қалдық",
+ empty:"Тауар табылмады",emptyCart:"Себет бос",
+ orderSuccess:"Тапсырыс сәтті рәсімделді!",noOrders:"Тапсырыс жоқ",
+ new:"Жаңа",processing:"Өңделуде",shipped:"Жіберілді",
+ completed:"Аяқталды",remove:"Жою",admin:"Әкімші",client:"Клиент",
+ name:"Аты",email:"Email",phoneLabel:"Телефон",noPermission:"Құқық жеткіліксіз",
+ loginRequired:"Алдымен аккаунтқа кіріңіз",namePlaceholder:"Тауар атауы",
+ pricePlaceholder:"Бағасы (₸)",quantityPlaceholder:"Саны",
+ search:"Тауарларды іздеу...",role:"Рөлі",delete:"Жою",status:"Күйі"
+ },
+ en:{
+ login:"Login",logout:"Logout",welcome:"Welcome!",
+ loginDescription:"Sign in or create an account",phone:"Phone",
+ google:"Google",sendCode:"Send SMS code",verify:"Verify",
+ googleLogin:"Continue with Google",authNote:"Connect Firebase for real authentication.",
+ heroTitle:"Smart Warehouse Management",heroText:"Product catalog, convenient shopping and inventory management in one system.",
+ goCatalog:"Explore catalog",account:"My account",
+ adminDashboard:"Administrator Dashboard",clientDashboard:"Customer Dashboard",
+ productsCount:"Products",stockValue:"Inventory value",
+ ordersCount:"Total orders",addNewProduct:"Add new product",
+ saveProduct:"Save product",allOrders:"Customer orders",
+ profile:"My profile",myOrders:"My orders",catalog:"Product catalog",
+ all:"All",electronics:"Electronics",clothes:"Clothes",
+ furniture:"Furniture",other:"Other",cart:"Shopping cart",
+ total:"Total:",checkout:"Place order",footer:"Warehouse management system",
+ add:"Add to cart",stock:"In stock",empty:"No products found",
+ emptyCart:"Cart is empty",orderSuccess:"Order placed successfully!",
+ noOrders:"No orders yet",new:"New",processing:"Processing",
+ shipped:"Shipped",completed:"Completed",remove:"Remove",
+ admin:"Administrator",client:"Customer",name:"Name",email:"Email",
+ phoneLabel:"Phone",noPermission:"Insufficient permissions",
+ loginRequired:"Please log in first",namePlaceholder:"Product name",
+ pricePlaceholder:"Price (₸)",quantityPlaceholder:"Quantity",
+ search:"Search products...",role:"Role",delete:"Delete",status:"Status"
+ }
+};
+
+let lang=localStorage.getItem("wh_lang")||"ru";
+let user=null,role="client",smsConfirmation=null,recaptcha=null;
+let products=[],cart=[],orders=[],category="all";
+
+const sampleProducts=[
+{id:"demo1",name:"Ноутбук Lenovo",price:280000,stock:8,category:"electronics",emoji:"💻"},
+{id:"demo2",name:"Наушники Sony",price:45000,stock:15,category:"electronics",emoji:"🎧"},
+{id:"demo3",name:"Куртка зимняя",price:35000,stock:12,category:"clothes",emoji:"🧥"},
+{id:"demo4",name:"Кроссовки Nike",price:55000,stock:20,category:"clothes",emoji:"👟"},
+{id:"demo5",name:"Офисный стол",price:75000,stock:5,category:"furniture",emoji:"🪑"},
+{id:"demo6",name:"Стеллаж",price:95000,stock:7,category:"furniture",emoji:"🗄️"},
+{id:"demo7",name:"Рюкзак",price:18000,stock:25,category:"other",emoji:"🎒"},
+{id:"demo8",name:"Часы",price:65000,stock:9,category:"other",emoji:"⌚"}
+];
+
+function t(key){return words[lang][key]||words.ru[key]||key}
+window.setLanguage=function(value){
+ lang=value;localStorage.setItem("wh_lang",lang);
+ document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+ document.getElementById("search").placeholder=t("search");
+ document.getElementById("productName").placeholder=t("namePlaceholder");
+ document.getElementById("productPrice").placeholder=t("pricePlaceholder");
+ document.getElementById("productStock").placeholder=t("quantityPlaceholder");
+ renderProducts();renderCart();renderUser();
+};
+document.getElementById("language").value=lang;
+
+/* 3. AUTHENTICATION */
+window.authMode=function(mode){
+ document.getElementById("phoneForm").classList.toggle("hidden",mode!=="phone");
+ document.getElementById("googleForm").classList.toggle("hidden",mode!=="google");
+ document.getElementById("phoneTab").className="btn "+(mode==="phone"?"btn-primary":"btn-outline");
+ document.getElementById("googleTab").className="btn "+(mode==="google"?"btn-primary":"btn-outline");
+};
+
+function message(msg,error=false){
+ const el=document.getElementById("authMessage");
+ el.textContent=msg;el.classList.remove("hidden");
+ el.classList.toggle("error",error);
+}
+window.showLogin=function(){
+ document.getElementById("authScreen").classList.remove("hidden");
+ document.getElementById("mainSite").classList.add("hidden");
+};
+window.sendSMS=async function(){
+ if(!configured)return message("Сначала укажите настройки Firebase.",true);
+ try{
+  const phone=document.getElementById("phoneNumber").value.trim();
+  if(!phone.startsWith("+"))return message("Введите номер в международном формате, например +7...",true);
+  if(!recaptcha){
+   recaptcha=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
+  }
+  smsConfirmation=await signInWithPhoneNumber(auth,phone,recaptcha);
+  document.getElementById("codeArea").classList.remove("hidden");
+  message("SMS-код отправлен на номер "+phone);
+ }catch(e){message(e.message,true);recaptcha=null;}
+};
+window.verifySMS=async function(){
+ try{
+  if(!smsConfirmation)return message("Сначала запросите SMS-код.",true);
+  await smsConfirmation.confirm(document.getElementById("smsCode").value.trim());
+ }catch(e){message("Неверный код или ошибка подтверждения.",true);}
+};
+window.googleLogin=async function(){
+ if(!configured)return message("Сначала укажите настройки Firebase.",true);
+ try{await signInWithPopup(auth,new GoogleAuthProvider());}
+ catch(e){message(e.message,true);}
+};
+window.logout=async function(){
+ if(configured)await signOut(auth);
+ user=null;showLogin();
+};
+function showMain(){
+ document.getElementById("authScreen").classList.add("hidden");
+ document.getElementById("mainSite").classList.remove("hidden");
+ document.getElementById("headerLogin").classList.add("hidden");
+ document.getElementById("headerLogout").classList.remove("hidden");
+}
+window.addEventListener("load",()=>{
+ if(!configured){
+  document.getElementById("authMessage").textContent="Демо-режим: настройте Firebase, чтобы включить настоящую авторизацию.";
+  document.getElementById("authMessage").classList.remove("hidden");
+  products=sampleProducts;renderProducts();renderCart();
+ }
+});
+
+/* 4. USER ROLE */
+async function loadUserRole(){
+ role="client";
+ try{
+  const token=await user.getIdTokenResult(true);
+  if(token.claims.admin===true)role="admin";
+ }catch(e){console.error(e);}
+}
+function renderUser(){
+ if(!user)return;
+ document.getElementById("userInfo").textContent=(user.displayName||user.phoneNumber||user.email||"Пользователь");
+ document.getElementById("userRole").textContent=role==="admin"?t("admin"):t("client");
+ document.getElementById("adminPanel").classList.toggle("hidden",role!=="admin");
+ document.getElementById("clientPanel").classList.toggle("hidden",role!=="client");
+ document.getElementById("profileName").textContent=t("name")+": "+(user.displayName||"—");
+ document.getElementById("profileEmail").textContent=t("email")+": "+(user.email||"—");
+ document.getElementById("profilePhone").textContent=t("phoneLabel")+": "+(user.phoneNumber||"—");
+}
+if(configured){
+ onAuthStateChanged(auth,async current=>{
+  user=current;
+  if(current){
+   await loadUserRole();showMain();renderUser();
+   await loadProducts();await loadOrders();
+  }else{
+   document.getElementById("authScreen").classList.remove("hidden");
+   document.getElementById("mainSite").classList.add("hidden");
+   document.getElementById("headerLogin").classList.remove("hidden");
+   document.getElementById("headerLogout").classList.add("hidden");
+   products=sampleProducts;renderProducts();
+  }
+ });
+}
+
+/* 5. PRODUCTS */
+async function loadProducts(){
+ try{
+  const snap=await getDocs(collection(db,"products"));
+  products=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderProducts();updateStats();
+ }catch(e){console.error(e);products=sampleProducts;renderProducts();}
+}
+function money(n){return Number(n||0).toLocaleString("ru-RU")+" ₸";}
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+window.filterCategory=function(cat,btn){
+ category=cat;
+ document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");renderProducts();
+};
+window.renderProducts=function(){
+ const search=(document.getElementById("search").value||"").toLowerCase();
+ const list=products.filter(p=>(category==="all"||p.category===category)&&p.name.toLowerCase().includes(search));
+ document.getElementById("products").innerHTML=list.length?list.map(p=>`
+ <article class="product">
+ <div class="product-img">${safe(p.emoji||"📦")}</div>
+ <div class="product-info">
+ <h3>${safe(p.name)}</h3>
+ <p class="muted">${safe(t(p.category)||p.category)}</p>
+ <div class="price">${money(p.price)}</div>
+ <p class="stock">${t("stock")}: ${Number(p.stock)||0}</p>
+ <button class="btn btn-primary" onclick="addToCart('${safe(p.id)}')" ${(Number(p.stock)||0)<=0?"disabled":""}>${t("add")}</button>
+ ${role==="admin"&&configured?`<button class="btn btn-danger" style="margin-top:7px" onclick="removeProduct('${safe(p.id)}')">${t("delete")}</button>`:""}
+ </div></article>`).join(""):`<div class="panel">${t("empty")}</div>`;
+};
+
+/* 6. ADMIN PRODUCT MANAGEMENT */
+window.addProduct=async function(){
+ if(!user)return alert(t("loginRequired"));
+ if(role!=="admin")return alert(t("noPermission"));
+ const name=document.getElementById("productName").value.trim();
+ const price=Number(document.getElementById("productPrice").value);
+ const stock=Number(document.getElementById("productStock").value);
+ const cat=document.getElementById("productCategory").value;
+ const emoji=document.getElementById("productEmoji").value.trim()||"📦";
+ if(!name||price<0||!Number.isFinite(price)||stock<0||!Number.isInteger(stock))
+  return alert("Проверьте название, цену и количество.");
+ if(!configured)return alert("Подключите Firebase.");
+ try{
+  await addDoc(collection(db,"products"),{name,price,stock,category:cat,emoji,createdAt:Date.now()});
+  ["productName","productPrice","productStock","productEmoji"].forEach(id=>document.getElementById(id).value="");
+  await loadProducts();alert("Товар добавлен!");
+ }catch(e){alert("Ошибка: "+e.message);}
+};
+window.removeProduct=async function(id){
+ if(role!=="admin"||!confirm("Удалить товар?"))return;
+ try{await deleteDoc(doc(db,"products",id));await loadProducts();}
+ catch(e){alert(e.message);}
+};
+function updateStats(){
+ document.getElementById("statProducts").textContent=products.length;
+ document.getElementById("statValue").textContent=money(products.reduce((s,p)=>s+(Number(p.price)||0)*(Number(p.stock)||0),0));
+ document.getElementById("statOrders").textContent=orders.length;
+}
+
+/* 7. CART */
+window.addToCart=function(id){
+ if(!user)return alert(t("loginRequired"));
+ const p=products.find(x=>x.id===id);if(!p||p.stock<=0)return;
+ const item=cart.find(x=>x.id===id);
+ if(item){if(item.quantity>=p.stock)return alert("Нет нужного количества на складе.");item.quantity++;}
+ else cart.push({id:p.id,name:p.name,price:p.price,quantity:1});
+ renderCart();
+};
+window.removeFromCart=function(id){
+ cart=cart.filter(x=>x.id!==id);renderCart();
+};
+function renderCart(){
+ const el=document.getElementById("cartItems");
+ if(!cart.length){el.innerHTML=`<p class="muted">${t("emptyCart")}</p>`;}
+ else el.innerHTML=cart.map(x=>`
+ <div class="cart-row"><span>${safe(x.name)} × ${x.quantity}</span>
+ <strong>${money(x.price*x.quantity)}</strong>
+ <button class="btn btn-danger" onclick="removeFromCart('${safe(x.id)}')">${t("remove")}</button></div>`).join("");
+ document.getElementById("cartTotal").textContent=money(cart.reduce((s,x)=>s+x.price*x.quantity,0));
+}
+window.checkout=async function(){
+ if(!user)return alert(t("loginRequired"));
+ if(!cart.length)return alert(t("emptyCart"));
+ if(!configured)return alert("Для оформления заказов подключите Firebase.");
+ try{
+  // Повторная проверка остатков из базы
+  for(const item of cart){
+   const ref=doc(db,"products",item.id),snap=await getDoc(ref);
+   if(!snap.exists()||Number(snap.data().stock)<item.quantity)
+    throw new Error("Недостаточно товара: "+item.name);
+  }
+  await addDoc(collection(db,"orders"),{
+   userId:user.uid,
+   customerName:user.displayName||user.phoneNumber||user.email||"Клиент",
+   items:cart.map(x=>({...x})),
+   total:cart.reduce((s,x)=>s+x.price*x.quantity,0),
+   status:"new",createdAt:Date.now()
+  });
+  cart=[];renderCart();await loadOrders();alert(t("orderSuccess"));
+ }catch(e){alert(e.message);}
+};
+
+/* 8. ORDERS */
+async function loadOrders(){
+ try{
+  const snap=await getDocs(collection(db,"orders"));
+  orders=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderOrders();updateStats();
+ }catch(e){console.error(e);}
+}
+function renderOrders(){
+ const statusName=s=>t(s)||s;
+ if(role==="admin"){
+  document.getElementById("adminOrders").innerHTML=orders.length?orders.map(o=>`
+   <div class="order-row">
+   <div><strong>${safe(o.customerName||"Клиент")}</strong><br>
+   <span class="muted">${safe((o.items||[]).map(i=>i.name+" × "+i.quantity).join(", "))}</span><br>
+   <strong>${money(o.total)}</strong></div>
+   <select onchange="changeOrderStatus('${safe(o.id)}',this.value)">
+   ${["new","processing","shipped","completed"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${statusName(s)}</option>`).join("")}
+   </select></div>`).join(""):t("noOrders");
+ }
+ if(role==="client"){
+  const mine=orders.filter(o=>o.userId===user.uid);
+  document.getElementById("clientOrders").innerHTML=mine.length?mine.map(o=>`
+   <div class="order-row"><span>${money(o.total)}</span><span class="badge">${statusName(o.status)}</span></div>`).join(""):t("noOrders");
+ }
+}
+window.changeOrderStatus=async function(id,status){
+ if(role!=="admin")return alert(t("noPermission"));
+ try{await updateDoc(doc(db,"orders",id),{status});await loadOrders();}
+ catch(e){alert(e.message);}
+};
+</script>
+</body>
+</html>
